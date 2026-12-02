@@ -105,6 +105,11 @@ function ns.Alternar()
         ns.RestaurarEquipo()
     elseif not ns.ConoceFormaFelina() then
         ns.Error(L["NO_CAT_FORM"])
+    elseif not GetShapeshiftFormID() and ns.FelinaEnEspera() then
+        -- La forma felina está en tiempo de espera: el servidor va a rechazar el /cast de la
+        -- macro (y el juego ya avisa de que no está lista). No se toca el equipo, para no
+        -- quedarse con el conjunto puesto sin transformarse.
+        return
     else
         local estado = ns.EquiparConjunto()
         if GetShapeshiftFormID() and estado.listo then
@@ -201,6 +206,7 @@ function eventos.PLAYER_LOGIN()
     ns.CrearIconoMinimapa()
     ns.EngancharBolsas()
     ns.EngancharTooltip()
+    ns.EngancharBarraDeFormas()
     Inicializar()
     ns.Imprimir(L["LOADED"]:format(ns.version))
 end
@@ -240,6 +246,13 @@ end
 function eventos.SPELLS_CHANGED()
     ns.ActualizarBoton()
 end
+
+-- Cuándo cambia si la forma felina se puede usar (además del enganche a la barra de formas,
+-- por si la barra está oculta): montar, vuelos en grifo o hipogrifo, enfriamientos…
+eventos.UPDATE_SHAPESHIFT_USABLE = ns.ActualizarBoton
+eventos.UPDATE_SHAPESHIFT_COOLDOWN = ns.ActualizarBoton
+eventos.PLAYER_CONTROL_LOST = ns.ActualizarBoton
+eventos.PLAYER_CONTROL_GAINED = ns.ActualizarBoton
 
 function eventos.MERCHANT_SHOW()
     ns.AlAbrirComerciante()

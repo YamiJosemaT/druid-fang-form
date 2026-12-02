@@ -9,7 +9,7 @@
 local _, ns = ...
 local L = ns.L
 
-local ANCHO, ALTO = 384, 568
+local ANCHO, ALTO = 384, 648
 local INICIO_HUECOS = 124 -- distancia desde arriba al primer hueco (deja sitio a la intro)
 local SEPARACION_HUECOS = 54
 
@@ -102,24 +102,41 @@ local function CrearHueco(padre, indice, hueco)
 
     b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 
-    -- Brillo morado con un latido suave: se enciende cuando las 5 piezas están marcadas
-    -- (las puestas cuentan como marcadas), para mostrar que la serpiente ya está despierta.
-    local brillo = b:CreateTexture(nil, "OVERLAY", nil, 7)
-    brillo:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
-    brillo:SetBlendMode("ADD")
-    brillo:SetVertexColor(0.72, 0.3, 1)
-    brillo:SetSize(40 * 1.8, 40 * 1.8)
-    brillo:SetPoint("CENTER")
-    brillo:Hide()
-    local latido = brillo:CreateAnimationGroup()
-    latido:SetLooping("BOUNCE")
-    local alfa = latido:CreateAnimation("Alpha")
-    alfa:SetFromAlpha(0.45)
-    alfa:SetToAlpha(1)
-    alfa:SetDuration(1.2)
-    alfa:SetSmoothing("IN_OUT")
-    b.brillo = brillo
-    b.latido = latido
+    -- Brillo morado con latido: se enciende cuando las 5 piezas están marcadas (las puestas
+    -- cuentan como marcadas), para mostrar que la serpiente ya está despierta. Dos capas: un
+    -- borde intenso pegado al hueco y un halo más amplio que, además, crece y encoge.
+    -- (2026-12-02: la primera versión, de una sola capa, le pareció al usuario demasiado sutil.)
+    local function CrearBrillo(escala, alfaMinimo, crece)
+        local brillo = b:CreateTexture(nil, "OVERLAY", nil, 7)
+        brillo:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
+        brillo:SetBlendMode("ADD")
+        brillo:SetVertexColor(0.8, 0.3, 1)
+        brillo:SetSize(40 * escala, 40 * escala)
+        brillo:SetPoint("CENTER")
+        brillo:Hide()
+        local latido = brillo:CreateAnimationGroup()
+        latido:SetLooping("BOUNCE")
+        local alfa = latido:CreateAnimation("Alpha")
+        alfa:SetFromAlpha(alfaMinimo)
+        alfa:SetToAlpha(1)
+        alfa:SetDuration(0.9)
+        alfa:SetSmoothing("IN_OUT")
+        if crece then
+            local tamano = latido:CreateAnimation("Scale")
+            if tamano.SetScaleFrom then
+                tamano:SetScaleFrom(0.92, 0.92)
+                tamano:SetScaleTo(1.08, 1.08)
+            end
+            tamano:SetDuration(0.9)
+            tamano:SetSmoothing("IN_OUT")
+        end
+        brillo.latido = latido
+        return brillo
+    end
+    b.brillos = {
+        CrearBrillo(1.8, 0.7, false), -- borde intenso
+        CrearBrillo(2.35, 0.35, true), -- halo amplio
+    }
 
     local nombre = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     nombre:SetPoint("TOPLEFT", b, "TOPRIGHT", 12, -4)
@@ -192,6 +209,69 @@ local function ActualizarHueco(b)
 end
 
 ---------------------------------------------------------------------------------------------
+-- La forma de serpiente, como en el libro de hechizos
+---------------------------------------------------------------------------------------------
+
+-- Una entrada como las del libro de hechizos: el icono (el mismo que tendrá en la barra de
+-- acción), el nombre y la descripción. Se arrastra a una barra de acción, o se coge con un
+-- clic. Lo que se coge es la macro «Fang Form» (se crea o se corrige antes, si hace falta).
+local function CrearEntradaHechizo(padre)
+    local entrada = CreateFrame("Button", nil, padre)
+    entrada:SetSize(37, 37)
+    entrada:SetPoint("TOPLEFT", 30, -INICIO_HUECOS - #ns.HUECOS_VENTANA * SEPARACION_HUECOS - 30)
+    entrada:RegisterForClicks("LeftButtonUp")
+    entrada:RegisterForDrag("LeftButton")
+
+    -- El hueco del libro de hechizos clásico, detrás del icono.
+    local fondo = entrada:CreateTexture(nil, "BACKGROUND")
+    fondo:SetTexture("Interface\\Spellbook\\UI-Spellbook-SpellBackground")
+    fondo:SetSize(64, 64)
+    fondo:SetPoint("TOPLEFT", -3, 3)
+
+    local icono = entrada:CreateTexture(nil, "ARTWORK")
+    icono:SetAllPoints()
+    icono:SetTexture(ns.IconoMacro())
+
+    entrada:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
+    entrada:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+
+    local nombre = entrada:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    nombre:SetPoint("TOPLEFT", entrada, "TOPRIGHT", 12, 0)
+    nombre:SetText(L["SPELL_NAME"])
+
+    local tipo = entrada:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    tipo:SetPoint("TOPLEFT", nombre, "BOTTOMLEFT", 0, -2)
+    tipo:SetText(L["SPELL_SUBTEXT"])
+    tipo:SetTextColor(0.75, 0.65, 0.45)
+
+    local descripcion = entrada:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    descripcion:SetPoint("TOPLEFT", tipo, "BOTTOMLEFT", 0, -4)
+    descripcion:SetPoint("RIGHT", padre, "RIGHT", -24, 0)
+    descripcion:SetJustifyH("LEFT")
+    descripcion:SetText(L["SPELL_DESC"])
+
+    local function Coger()
+        ns.AsegurarMacro(true)
+    end
+    entrada:SetScript("OnDragStart", Coger)
+    entrada:SetScript("OnClick", Coger)
+    -- Tooltip al estilo de un hechizo: nombre en blanco y descripción en dorado.
+    entrada:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L["SPELL_NAME"], 1, 1, 1)
+        GameTooltip:AddLine(L["SPELL_SUBTEXT"], 0.75, 0.65, 0.45)
+        GameTooltip:AddLine(L["SPELL_TOOLTIP"], 1, 0.82, 0, true)
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(L["SPELL_DRAG_HINT"], 0.6, 0.6, 0.6, true)
+        GameTooltip:Show()
+    end)
+    entrada:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+    return entrada
+end
+
+---------------------------------------------------------------------------------------------
 -- Opciones
 ---------------------------------------------------------------------------------------------
 
@@ -258,7 +338,9 @@ local function CrearVentana()
     lugar:SetText(L["WINDOW_PLACE"])
     lugar:SetTextColor(0.75, 0.65, 0.45)
 
-    local primeraCasilla = CrearCasilla(f, L["OPTION_AUTO"], 88,
+    CrearEntradaHechizo(f)
+
+    local primeraCasilla = CrearCasilla(f, L["OPTION_AUTO"], 68,
         function() return ns.db.restaurarAuto end,
         function(v) ns.db.restaurarAuto = v end)
 
@@ -270,29 +352,12 @@ local function CrearVentana()
     estado:SetJustifyH("LEFT")
     estado:SetJustifyV("BOTTOM")
     f.estado = estado
-    CrearCasilla(f, L["OPTION_BUTTON"], 62,
+    CrearCasilla(f, L["OPTION_BUTTON"], 42,
         function() return ns.db.mostrarBoton end,
         function(v) ns.db.mostrarBoton = v; ns.ColocarBoton() end)
-    CrearCasilla(f, L["OPTION_MINIMAP"], 36,
+    CrearCasilla(f, L["OPTION_MINIMAP"], 16,
         function() return not ns.db.minimapa.hide end,
         function(v) ns.MostrarIconoMinimapa(v) end)
-
-    local macro = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    macro:SetSize(170, 24)
-    macro:SetPoint("BOTTOMRIGHT", -18, 12)
-    macro:SetText(L["MACRO_BUTTON"])
-    macro:SetScript("OnClick", function()
-        ns.AsegurarMacro(true)
-    end)
-    macro:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(L["MACRO_BUTTON"])
-        GameTooltip:AddLine(L["MACRO_BUTTON_TIP"], 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    macro:SetScript("OnLeave", function()
-        GameTooltip:Hide()
-    end)
 
     -- Soltar una pieza en cualquier parte de la ventana la marca en su hueco.
     f:SetScript("OnReceiveDrag", function()
@@ -323,11 +388,13 @@ function ns.ActualizarVentana()
     local conjuntoCompleto = ns.ConjuntoMarcado()
     for _, b in ipairs(huecos) do
         ActualizarHueco(b)
-        b.brillo:SetShown(conjuntoCompleto)
-        if conjuntoCompleto and not b.latido:IsPlaying() then
-            b.latido:Play()
-        elseif not conjuntoCompleto then
-            b.latido:Stop()
+        for _, brillo in ipairs(b.brillos) do
+            brillo:SetShown(conjuntoCompleto)
+            if conjuntoCompleto and not brillo.latido:IsPlaying() then
+                brillo.latido:Play()
+            elseif not conjuntoCompleto then
+                brillo.latido:Stop()
+            end
         end
     end
     for _, c in ipairs(casillas) do

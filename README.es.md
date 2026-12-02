@@ -18,8 +18,9 @@ serpiente, y para recuperar después tu equipo de siempre.
 - **Botón de la serpiente junto a tus formas de druida.** Un clic se pone las cinco piezas del
   Colmillo y adopta la forma felina: eres una serpiente. Otro clic sale de la forma y te vuelve a
   poner tu equipo de siempre. En combate no hace nada, porque el juego no deja cambiar de armadura.
-- **Macro para las barras de acción**, con el mismo comportamiento, por si prefieres tenerlo en
-  tus barras.
+- **Forma de serpiente para tus barras de acción.** El santuario la muestra como una entrada del
+  libro de hechizos, con su icono, nombre y descripción: arrástrala a cualquier barra de acción
+  (funciona igual que el botón).
 - **El santuario del Colmillo:** una ventana clásica de WoW con cinco huecos, uno por pieza. Para
   marcar una pieza, arrástrala a la ventana o haz clic derecho sobre ella en las bolsas con la
   ventana abierta. Las piezas siguen en tus bolsas; solo quedan marcadas. Las que llevas puestas se
@@ -48,7 +49,8 @@ serpiente, y para recuperar después tu equipo de siempre.
 2. Marca tus cinco piezas del Colmillo: arrástralas a la ventana o haz clic derecho sobre ellas
    en las bolsas.
 3. Pulsa el botón de la serpiente que aparece junto a tus formas de druida. Púlsalo otra vez para
-   recuperar tu equipo de siempre.
+   recuperar tu equipo de siempre. Si prefieres tenerla en tus barras de acción, arrastra
+   *Forma de serpiente* desde el santuario a una de ellas.
 
 Comandos (`/dff` o `/fangform`):
 

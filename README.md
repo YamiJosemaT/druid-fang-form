@@ -18,7 +18,8 @@ your usual gear back afterwards.
 - **Serpent button next to your druid forms.** One click puts on the five Fang pieces and shifts
   into Cat Form: you are a serpent. Another click leaves the form and puts your usual gear back
   on. It does nothing in combat, since the game doesn't allow changing armor then.
-- **Macro for your action bars**, with the same behavior, if you prefer to keep it on your bars.
+- **Serpent Form for your action bars.** The Sanctum shows it like a spellbook entry, with its
+  icon, name and description: drag it to any action bar (it works the same as the button).
 - **The Fang Sanctum:** a classic WoW window with five slots, one per piece. Drag a piece into it,
   or right-click it in your bags while the window is open, to mark it. Pieces stay in your bags;
   they are only marked. The pieces you are wearing are marked automatically. Hover over an empty
@@ -45,7 +46,8 @@ your usual gear back afterwards.
 1. Open the Sanctum with the minimap icon or `/dff`.
 2. Mark your five Fang pieces: drag them into the window, or right-click them in your bags.
 3. Click the serpent button that appears next to your druid forms. Click it again to get your
-   usual gear back.
+   usual gear back. If you'd rather have it on your action bars, drag *Serpent Form* from the
+   Sanctum onto one.
 
 Commands (`/dff` or `/fangform`):
 
