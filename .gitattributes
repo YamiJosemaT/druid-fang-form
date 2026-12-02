@@ -1,0 +1,7 @@
+# Lua, TOC y XML con LF (WoW los lee igual); los .bat necesitan CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.tga binary
+*.blp binary
+*.ogg binary

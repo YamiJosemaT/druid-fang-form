@@ -1,0 +1,30 @@
+## Interface: 16001
+## Title: Druid: Fang Form
+## Notes: Serpent form for druids: one button puts on the Fang set and shifts into Cat Form; click again to get your gear back.
+## Notes-esES: Forma de serpiente para druidas: un botón se pone el conjunto del Colmillo y adopta la forma felina; otro clic te devuelve tu equipo.
+## Notes-esMX: Forma de serpiente para druidas: un botón se pone el conjunto del Colmillo y adopta la forma felina; otro clic te devuelve tu equipo.
+## IconTexture: Interface\AddOns\DruidFangForm\Media\FangForm
+## Author: YamiJosemaT
+## Version: 0.2.0
+## SavedVariables: DruidFangFormDB
+## SavedVariablesPerCharacter: DruidFangFormCharDB
+## AddonCompartmentFunc: DruidFangForm_AlPulsarCompartimento
+## AddonCompartmentFuncOnEnter: DruidFangForm_AlEntrarCompartimento
+## AddonCompartmentFuncOnLeave: DruidFangForm_AlSalirCompartimento
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\lib.xml
+
+Locales\enUS.lua
+Locales\esES.lua
+
+Datos.lua
+Equipo.lua
+Macro.lua
+Boton.lua
+Bolsas.lua
+Ventana.lua
+Minimapa.lua
+Core.lua

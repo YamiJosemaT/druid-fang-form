@@ -1,0 +1,15 @@
+# Notas privadas de trabajo con Claude (se quedan en local, no van a GitHub)
+CLAUDE.md
+.claude/
+
+# Paquetes generados para publicar
+.release/
+*.zip
+
+# Python
+__pycache__/
+.venv/
+
+# Sistema
+Thumbs.db
+desktop.ini

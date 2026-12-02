@@ -1,0 +1,11 @@
+{
+    // WoW usa Lua 5.1. La extensión "WoW API" (ketho.wow-api) añade aquí sola, la
+    // primera vez que se abre un .lua, la biblioteca de la API y los globales conocidos.
+    "Lua.runtime.version": "Lua 5.1",
+    "wowAPI.locale": "esES",
+    "files.encoding": "utf8",
+    "files.associations": {
+        "*.toc": "toc",
+        ".pkgmeta": "yaml"
+    }
+}
