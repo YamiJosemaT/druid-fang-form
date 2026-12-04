@@ -6,13 +6,14 @@ dorado ornamentado, volumen, brillos y el nombre en una placa):
 
 - marco dorado con relieve, sobre un fondo de cueva turquesa (las Cuevas de los Lamentos);
 - un medallón dorado con un remolino mágico morado y turquesa dentro;
-- encima, la cabeza de la serpiente (media luna de metal violeta con escamas) y sus dos
-  colmillos de marfil;
-- abajo, una placa dorada con «DRUID» pequeño y «FANG FORM» en Castellar (fuente de Windows).
+- en el centro, una placa dorada con «DRUID» pequeño y «FANG FORM» en Castellar (fuente de
+  Windows);
+- debajo de la placa, dos colmillos de marfil.
 
 Historia: 2026-12-04, primera versión plana (colmillos azules); al usuario no le convenció y
 pasó capturas de los logos de CurseForge para copiar su estética. Después pidió: sin gotas de
-veneno ni ojos, medallón más grande, cabeza violeta y «DRUID» sobre «FANG FORM».
+veneno ni ojos, medallón más grande, cabeza violeta y «DRUID» sobre «FANG FORM». Y al final:
+sin la cabeza (la banda violeta), con la placa en el centro y los colmillos debajo.
 
 Se dibuja a 4 veces el tamaño y se reduce al final, para que los bordes salgan suaves.
 
@@ -150,17 +151,21 @@ def main() -> None:
     lienzo = sumar_luz(lienzo, niebla[..., None] * np.array([0.05, 0.22, 0.2]))
 
     # --- Medallón con remolino mágico ---
-    cx, cy, radio = 200, 172, 130
+    cx, cy, radio = 200, 200, 140
     rho = np.hypot(XX - cx, YY - cy)
-    theta = np.arctan2(YY - cy, XX - cx)
     dentro = np.clip(radio - rho + 0.5, 0, 1)
-    espiral = 0.5 + 0.5 * np.cos(5 * theta + 7.5 * np.log(rho / radio + 0.05))
-    espiral = espiral ** 2.2 * np.clip(1.1 - rho / radio, 0, 1)
+    # El remolino gira en la mitad de arriba, para que su centro se vea por encima de la placa;
+    # abajo quedan los colmillos.
+    sx, sy = 200, 112
+    rho_s = np.hypot(XX - sx, YY - sy)
+    theta = np.arctan2(YY - sy, XX - sx)
+    espiral = 0.5 + 0.5 * np.cos(5 * theta + 7.5 * np.log(rho_s / radio + 0.05))
+    espiral = espiral ** 2.2 * np.clip(1.1 - rho_s / radio, 0, 1)
     morado = np.array([0.62, 0.18, 0.95])
     turquesa = np.array([0.1, 0.85, 0.8])
-    mezcla = np.clip(rho / radio, 0, 1)[..., None]
+    mezcla = np.clip(rho_s / radio, 0, 1)[..., None]
     remolino = espiral[..., None] * (morado * mezcla + turquesa * (1 - mezcla)) * 1.4
-    nucleo = np.exp(-((rho / 30) ** 2))[..., None] * np.array([0.75, 1.0, 1.0])
+    nucleo = np.exp(-((rho_s / 30) ** 2))[..., None] * np.array([0.75, 1.0, 1.0])
     fondo_medallon = mapa(np.clip(rho / radio, 0, 1), [0, 1], [(30, 12, 50), (6, 4, 18)])
     interior = sumar_luz(sumar_luz(fondo_medallon, remolino), nucleo)
     lienzo = lienzo * (1 - dentro[..., None]) + interior * dentro[..., None]
@@ -172,42 +177,20 @@ def main() -> None:
     lienzo = pintar(lienzo, desenfocar(anillo, 4) * 0.8, (0, 0, 0))  # sombra
     lienzo = pintar(lienzo, anillo, 0) + anillo[..., None] * material(anillo, ORO, 3, base=0.62)
 
-    # --- Colmillos de marfil (debajo de la cabeza) ---
+    # --- Colmillos de marfil: nacen detrás de la placa y cuelgan hacia abajo ---
     colmillos = mascara(lambda d: (
-        d.polygon(colmillo((150, 58), (122, 200), (172, 284), 46), fill=255),
-        d.polygon(colmillo((250, 58), (278, 200), (228, 284), 46), fill=255),
+        d.polygon(colmillo((152, 200), (128, 282), (174, 336), 44), fill=255),
+        d.polygon(colmillo((248, 200), (272, 282), (226, 336), 44), fill=255),
     ))
     lienzo = sumar_luz(lienzo, desenfocar(colmillos, 9)[..., None] * turquesa * 0.9)
     lienzo = pintar(lienzo, desenfocar(colmillos, 3) * 0.7, (0, 0, 0))
-    marfil = material(colmillos, MARFIL, 7, base=0.62, fuerza=1.3, brillo_vertical=0.25, y0=58, y1=284)
+    marfil = material(colmillos, MARFIL, 7, base=0.62, fuerza=1.3, brillo_vertical=0.25, y0=200, y1=336)
     lienzo = lienzo * (1 - colmillos[..., None]) + marfil * colmillos[..., None]
 
-    # --- Cabeza de la serpiente: media luna de metal violeta, con escamas y borde dorado ---
-    cabeza = mascara(lambda d: d.ellipse([*p(50, 24), *p(350, 196)], fill=255))
-    hueco = mascara(lambda d: d.ellipse([*p(76, 78), *p(324, 246)], fill=255))
-    corte = mascara(lambda d: d.rectangle([*p(0, 140), *p(400, 400)], fill=255))
-    cabeza = np.clip(cabeza - hueco - corte, 0, 1)
-    cabeza = np.asarray(Image.fromarray((cabeza * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2 * E)),
-                        dtype=np.float32) / 255
-    cabeza = np.clip((cabeza - 0.5) * 4 + 0.5, 0, 1)  # bordes suaves pero nítidos
-    lienzo = pintar(lienzo, desenfocar(cabeza, 5) * 0.85, (0, 0, 0))
-    # Escamas: filas de semicírculos al tresbolillo; cada escama, clara arriba y oscura en su
-    # borde de abajo.
-    tam = 9.0
-    fila = np.floor(YY / (tam * 0.62))
-    u = (XX + (fila % 2) * tam / 2) % tam / tam - 0.5
-    v = (YY % (tam * 0.62)) / (tam * 0.62)
-    escamas = np.clip(1 - np.hypot(u * 2, v * 1.6), 0, 1) ** 0.6
-    metal = material(cabeza, METAL_SERPIENTE, 6, base=0.5, fuerza=1.2)
-    metal *= (0.62 + 0.5 * escamas)[..., None]
-    lienzo = lienzo * (1 - cabeza[..., None]) + metal * cabeza[..., None]
-    filo = borde(cabeza, 3.2)
-    lienzo = lienzo * (1 - filo[..., None]) + material(filo, ORO, 1.5, base=0.66) * filo[..., None]
-
     # --- Placa con el nombre: «DRUID» pequeño encima de «FANG FORM» ---
-    placa = mascara(lambda d: d.polygon([p(30, 337), p(58, 300), p(342, 300), p(370, 337), p(342, 374), p(58, 374)], fill=255))
+    placa = mascara(lambda d: d.polygon([p(16, 200), p(48, 153), p(352, 153), p(384, 200), p(352, 247), p(48, 247)], fill=255))
     lienzo = pintar(lienzo, desenfocar(placa, 5) * 0.9, (0, 0, 0))
-    fondo_placa = mapa(np.clip((YY - 300) / 74, 0, 1), [0, 1], [(18, 52, 52), (4, 16, 18)])
+    fondo_placa = mapa(np.clip((YY - 153) / 94, 0, 1), [0, 1], [(18, 52, 52), (4, 16, 18)])
     lienzo = lienzo * (1 - placa[..., None]) + fondo_placa * placa[..., None]
     marco_placa = borde(placa, 5)
     lienzo = lienzo * (1 - marco_placa[..., None]) + material(marco_placa, ORO, 2.5, base=0.6) * marco_placa[..., None]
@@ -224,14 +207,14 @@ def main() -> None:
         oro = material(letras, ORO, 1.2, base=0.66, brillo_vertical=0.5, y0=y - alto, y1=y + alto)
         return lienzo * (1 - letras[..., None]) + oro * letras[..., None], (caja[2] - caja[0]) / E
 
-    lienzo, ancho = rotulo(lienzo, "DRUID", 318, 15, 1.4)
+    lienzo, ancho = rotulo(lienzo, "DRUID", 176, 20, 1.7)
     # Dos rayas doradas a los lados de «DRUID».
     rayas = mascara(lambda d: (
-        d.rectangle([*p(200 - ancho / 2 - 40, 317), *p(200 - ancho / 2 - 9, 319.5)], fill=255),
-        d.rectangle([*p(200 + ancho / 2 + 9, 317), *p(200 + ancho / 2 + 40, 319.5)], fill=255),
+        d.rectangle([*p(200 - ancho / 2 - 52, 174.5), *p(200 - ancho / 2 - 11, 177.5)], fill=255),
+        d.rectangle([*p(200 + ancho / 2 + 11, 174.5), *p(200 + ancho / 2 + 52, 177.5)], fill=255),
     ))
     lienzo = lienzo * (1 - rayas[..., None]) + material(rayas, ORO, 0.6, base=0.62) * rayas[..., None]
-    lienzo, _ = rotulo(lienzo, "FANG FORM", 349, 31, 2.2)
+    lienzo, _ = rotulo(lienzo, "FANG FORM", 216, 41, 2.6)
 
     # --- Marco exterior dorado con tachones en las esquinas ---
     exterior = mascara(lambda d: d.rounded_rectangle([*p(0, 0), *p(399.75, 399.75)], radius=22 * E, fill=255))
