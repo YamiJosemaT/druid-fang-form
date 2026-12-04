@@ -11,7 +11,9 @@ aparece equipo mejor, y basta con quitarse una pieza para perder la serpiente. E
 las piezas a salvo en tus bolsas y te da **un botón** para ponértelas y adoptar la forma de
 serpiente, y para recuperar después tu equipo de siempre.
 
-> **Estado:** v1.0.0, preparándose para su publicación en CurseForge.
+> **Descarga:** [Druid: Fang Form en CurseForge](https://www.curseforge.com/wow/addons/druid-fang-form) (v1.0.0).
+
+![Un druida en forma de serpiente](arte/capturas/serpent-form.png)
 
 ## Funciones
 
@@ -35,6 +37,12 @@ serpiente, y para recuperar después tu equipo de siempre.
   morir), en cuanto estés fuera de combate. Se puede desactivar.
 - **Icono en el minimapa** y entrada en el menú de addons del minimapa para abrir el santuario.
 - Textos en español e inglés.
+
+## Capturas
+
+| El santuario del Colmillo, con las cinco piezas | El botón de la serpiente junto a las formas | Piezas protegidas en las bolsas |
+|---|---|---|
+| ![El santuario del Colmillo](arte/capturas/fang-sanctum.png) | ![Botón de la serpiente](arte/capturas/form-button.png) | ![Protección en las bolsas](arte/capturas/bag-protection.png) |
 
 ## Instalación
 

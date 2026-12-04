@@ -11,7 +11,9 @@ along, and taking off a single piece makes the serpent disappear. This addon kee
 safe in your bags and gives you **one button** to put them on and take serpent form, and to get
 your usual gear back afterwards.
 
-> **Status:** v1.0.0, getting ready for its release on CurseForge.
+> **Download:** [Druid: Fang Form on CurseForge](https://www.curseforge.com/wow/addons/druid-fang-form) (v1.0.0).
+
+![A druid in serpent form](arte/capturas/serpent-form.png)
 
 ## Features
 
@@ -33,6 +35,14 @@ your usual gear back afterwards.
   cancelling it, dying), as soon as you are out of combat. Can be turned off.
 - **Minimap icon** and an entry in the minimap's addon menu to open the Sanctum.
 - English and Spanish texts.
+
+## Screenshots
+
+*The screenshots come from a Spanish game client, so the addon's texts appear in Spanish.*
+
+| The Fang Sanctum, with all five pieces | The serpent button next to the forms | Protected pieces in the bags |
+|---|---|---|
+| ![The Fang Sanctum](arte/capturas/fang-sanctum.png) | ![Serpent button](arte/capturas/form-button.png) | ![Bag protection](arte/capturas/bag-protection.png) |
 
 ## Installation
 
