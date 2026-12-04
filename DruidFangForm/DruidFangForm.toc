@@ -5,7 +5,7 @@
 ## Notes-esMX: Forma de serpiente para druidas: un botón se pone el conjunto del Colmillo y adopta la forma felina; otro clic te devuelve tu equipo.
 ## IconTexture: Interface\AddOns\DruidFangForm\Media\FangForm
 ## Author: YamiJosemaT
-## Version: 0.2.0
+## Version: 1.0.0
 ## SavedVariables: DruidFangFormDB
 ## SavedVariablesPerCharacter: DruidFangFormCharDB
 ## AddonCompartmentFunc: DruidFangForm_AlPulsarCompartimento

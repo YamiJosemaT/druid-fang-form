@@ -11,7 +11,7 @@ along, and taking off a single piece makes the serpent disappear. This addon kee
 safe in your bags and gives you **one button** to put them on and take serpent form, and to get
 your usual gear back afterwards.
 
-> **Status:** in testing (v0.2.0). Not yet published on CurseForge.
+> **Status:** v1.0.0, getting ready for its release on CurseForge.
 
 ## Features
 
@@ -87,6 +87,14 @@ advertising or donation requests in the game.
   the game's `AddOns` folder with a directory junction, so changes show up with `/reload`.
 - `herramientas/generar_icono.py`: rebuilds the button icon (`DruidFangForm/Media/FangForm.tga`)
   from `arte/`. Needs Python with Pillow.
+- `herramientas/generar_logo.py`: draws the CurseForge project logo (`arte/logo.png`, 400x400).
+  It's an original drawing, with no Blizzard art. Needs Pillow and numpy.
+- `herramientas/empaquetar.py`: builds the release `.zip` (in `.release/`) with the addon folder
+  and the license.
+
+## License
+
+[MIT](LICENSE). The embedded libraries keep their own licenses.
 
 ## Credits
 

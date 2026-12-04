@@ -11,7 +11,7 @@ aparece equipo mejor, y basta con quitarse una pieza para perder la serpiente. E
 las piezas a salvo en tus bolsas y te da **un botón** para ponértelas y adoptar la forma de
 serpiente, y para recuperar después tu equipo de siempre.
 
-> **Estado:** en pruebas (v0.2.0). Todavía no está publicado en CurseForge.
+> **Estado:** v1.0.0, preparándose para su publicación en CurseForge.
 
 ## Funciones
 
@@ -93,6 +93,14 @@ tiene publicidad ni pide donativos dentro del juego.
   `/reload`.
 - `herramientas/generar_icono.py`: vuelve a generar el icono del botón
   (`DruidFangForm/Media/FangForm.tga`) a partir de `arte/`. Necesita Python con Pillow.
+- `herramientas/generar_logo.py`: dibuja el logo del proyecto para CurseForge
+  (`arte/logo.png`, 400x400). Es un dibujo original, sin arte de Blizzard. Necesita Pillow y numpy.
+- `herramientas/empaquetar.py`: crea el `.zip` para publicar (`.release/`), con la carpeta del
+  addon y la licencia.
+
+## Licencia
+
+[MIT](LICENSE). Las librerías incluidas conservan sus propias licencias.
 
 ## Créditos
 
