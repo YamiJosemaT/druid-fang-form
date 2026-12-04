@@ -66,7 +66,8 @@ Comandos (`/dff` o `/fangform`):
 
 ## Requisitos y compatibilidad
 
-- World of Warcraft: Forever, interfaz 16001 (versión 1.60.1). Solo druidas.
+- World of Warcraft: Forever, interfaz 16001 (versión 1.60.1). Solo druidas: en otras clases
+  el santuario se ve sellado y solo se puede ocultar el icono del minimapa (por personaje).
 - Las marcas de colmillo y la protección contra la venta funcionan con las bolsas de Blizzard.
   Los addons de bolsas como Bagnon o Baganator todavía no son compatibles. La línea del tooltip
   funciona con cualquier tipo de bolsas.

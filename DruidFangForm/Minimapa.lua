@@ -27,11 +27,11 @@ function ns.CrearIconoMinimapa()
         OnTooltipShow = RellenarTooltip,
     })
     -- LibDBIcon guarda aquí la posición alrededor del minimapa y si está oculto.
-    iconos:Register(NOMBRE, objeto, ns.db.minimapa)
+    iconos:Register(NOMBRE, objeto, ns.dbPersonaje.minimapa)
 end
 
 function ns.MostrarIconoMinimapa(mostrar)
-    ns.db.minimapa.hide = not mostrar
+    ns.dbPersonaje.minimapa.hide = not mostrar
     if iconos then
         if mostrar then
             iconos:Show(NOMBRE)

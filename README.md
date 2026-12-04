@@ -63,7 +63,8 @@ Commands (`/dff` or `/fangform`):
 
 ## Requirements and compatibility
 
-- World of Warcraft: Forever, interface 16001 (game version 1.60.1). Druids only.
+- World of Warcraft: Forever, interface 16001 (game version 1.60.1). Druids only: on other
+  classes the sanctum appears sealed and you can only hide the minimap icon (per character).
 - The fang marks and the selling protection work with Blizzard's default bags. Bag addons such as
   Bagnon or Baganator are not supported yet. The tooltip line works with any bags.
 

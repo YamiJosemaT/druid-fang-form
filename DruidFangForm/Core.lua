@@ -7,9 +7,11 @@ local L = ns.L
 local PREDETERMINADOS = {
     restaurarAuto = true, -- devolver el equipo al salir de la serpiente por otra vía
     mostrarBoton = true,  -- botón junto a las formas del druida
-    minimapa = {},        -- LibDBIcon: posición del icono y si está oculto (hide)
 }
 local PREDETERMINADOS_PERSONAJE = {
+    -- LibDBIcon: posición del icono y si está oculto (hide). Va por personaje (2026-12-02):
+    -- ocultarlo en un personaje que no es druida no debe quitárselo al druida.
+    minimapa = {},
     marcadas = {},           -- [hueco] = { id, guid, enlace }: las piezas marcadas en la ventana
     restaurar = {},          -- [hueco] = { id, guid, enlace }: el equipo que hay que devolver
     serpienteActiva = false, -- se ha llegado a la forma de serpiente con equipo que devolver
@@ -187,6 +189,11 @@ function eventos.ADDON_LOADED(addonCargado)
     marco:UnregisterEvent("ADDON_LOADED")
     DruidFangFormDB = DruidFangFormDB or {}
     DruidFangFormCharDB = DruidFangFormCharDB or {}
+    -- Hasta la v0.2.0 el icono del minimapa se guardaba para toda la cuenta: cada personaje
+    -- empieza con lo que hubiera ahí (posición y si estaba oculto).
+    if DruidFangFormCharDB.minimapa == nil and type(DruidFangFormDB.minimapa) == "table" then
+        DruidFangFormCharDB.minimapa = CopyTable(DruidFangFormDB.minimapa)
+    end
     CopiarPredeterminados(DruidFangFormDB, PREDETERMINADOS)
     CopiarPredeterminados(DruidFangFormCharDB, PREDETERMINADOS_PERSONAJE)
     ns.db = DruidFangFormDB
@@ -196,7 +203,11 @@ end
 function eventos.PLAYER_LOGIN()
     ns.esDruida = select(2, UnitClass("player")) == "DRUID"
     if not ns.esDruida then
+        -- Otra clase: solo el icono del minimapa y el santuario sellado (Ventana.lua), donde
+        -- únicamente funciona la casilla del icono. Sin botón, macro, bolsas, tooltips ni
+        -- eventos: nada más del addon se pone en marcha.
         marco:UnregisterAllEvents()
+        ns.CrearIconoMinimapa()
         return
     end
     for itemID in pairs(ns.PIEZAS) do
@@ -342,11 +353,18 @@ end
 SLASH_DRUIDFANGFORM1 = "/dff"
 SLASH_DRUIDFANGFORM2 = "/fangform"
 SlashCmdList.DRUIDFANGFORM = function(texto)
+    texto = strlower(strtrim(texto or ""))
     if not ns.esDruida then
-        ns.Imprimir(L["NOT_DRUID"])
+        -- Otra clase: /dff solo abre el santuario sellado (para poder volver a mostrar el
+        -- icono del minimapa si se ocultó).
+        if texto == "" then
+            ns.AlternarVentana()
+        else
+            ns.Imprimir(L["NOT_DRUID"])
+        end
         return
     end
-    local orden = ordenes[strlower(strtrim(texto or ""))]
+    local orden = ordenes[texto]
     if orden then
         orden()
     else

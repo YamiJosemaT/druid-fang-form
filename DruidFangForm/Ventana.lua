@@ -231,6 +231,7 @@ local function CrearEntradaHechizo(padre)
     local icono = entrada:CreateTexture(nil, "ARTWORK")
     icono:SetAllPoints()
     icono:SetTexture(ns.IconoMacro())
+    entrada.icono = icono
 
     entrada:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
     entrada:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
@@ -321,12 +322,14 @@ local function CrearVentana()
     fondo:SetTexture(ns.FONDO_VENTANA)
     fondo:SetTexCoord(0.27, 0.73, 0.24, 1)
     fondo:SetVertexColor(0.32, 0.32, 0.32)
+    f.fondo = fondo
 
     local intro = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     intro:SetPoint("TOPLEFT", 66, -36)
     intro:SetPoint("RIGHT", -20, 0)
     intro:SetJustifyH("LEFT")
     intro:SetText(L["WINDOW_INTRO"])
+    f.intro = intro
 
     for i, hueco in ipairs(ns.HUECOS_VENTANA) do
         huecos[i] = CrearHueco(f, i, hueco)
@@ -338,7 +341,7 @@ local function CrearVentana()
     lugar:SetText(L["WINDOW_PLACE"])
     lugar:SetTextColor(0.75, 0.65, 0.45)
 
-    CrearEntradaHechizo(f)
+    f.entrada = CrearEntradaHechizo(f)
 
     local primeraCasilla = CrearCasilla(f, L["OPTION_AUTO"], 68,
         function() return ns.db.restaurarAuto end,
@@ -352,11 +355,12 @@ local function CrearVentana()
     estado:SetJustifyH("LEFT")
     estado:SetJustifyV("BOTTOM")
     f.estado = estado
-    CrearCasilla(f, L["OPTION_BUTTON"], 42,
+    f.casillaAuto = primeraCasilla
+    f.casillaBoton = CrearCasilla(f, L["OPTION_BUTTON"], 42,
         function() return ns.db.mostrarBoton end,
         function(v) ns.db.mostrarBoton = v; ns.ColocarBoton() end)
     CrearCasilla(f, L["OPTION_MINIMAP"], 16,
-        function() return not ns.db.minimapa.hide end,
+        function() return not ns.dbPersonaje.minimapa.hide end,
         function(v) ns.MostrarIconoMinimapa(v) end)
 
     -- Soltar una pieza en cualquier parte de la ventana la marca en su hueco.
@@ -371,18 +375,58 @@ local function CrearVentana()
     f:SetScript("OnShow", function()
         PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
         ns.ActualizarVentana()
-        ns.ActualizarBolsas()
+        if ns.esDruida then
+            ns.ActualizarBolsas()
+        end
     end)
     f:SetScript("OnHide", function()
         PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
-        ns.ActualizarBolsas()
+        if ns.esDruida then
+            ns.ActualizarBolsas()
+        end
     end)
     f:Hide()
     return f
 end
 
+-- Personaje que no es druida: el santuario se ve, pero sellado. Huecos, entrada de la forma y
+-- opciones del druida, apagados y sin respuesta al ratón; solo funciona la casilla del icono
+-- del minimapa (petición del usuario, 2026-12-02).
+local function SellarSantuario(f)
+    f.fondo:SetVertexColor(0.2, 0.2, 0.2)
+    f.intro:SetText(L["WINDOW_INTRO_SEALED"])
+    for _, b in ipairs(huecos) do
+        b:EnableMouse(false)
+        b:SetAlpha(0.5)
+        b.icono:Hide()
+        b.borde:Hide()
+        b.vacio:SetDesaturated(true)
+        b.nombre:SetText(_G[ns.TIPO_POR_HUECO[b.hueco]] or "")
+        b.nombre:SetTextColor(0.5, 0.5, 0.5)
+        b.detalle:SetText(L["SLOT_SEALED"])
+        b.detalle:SetTextColor(0.5, 0.5, 0.5)
+    end
+    f.entrada:EnableMouse(false)
+    f.entrada:SetAlpha(0.5)
+    f.entrada.icono:SetDesaturated(true)
+    for _, c in ipairs({ f.casillaAuto, f.casillaBoton }) do
+        c:Disable()
+        c.Text:SetTextColor(0.5, 0.5, 0.5)
+    end
+    f.estado:SetText(L["NOT_DRUID"])
+    f.estado:SetTextColor(1, 0.3, 0.3)
+    f:SetScript("OnReceiveDrag", nil)
+    f:SetScript("OnMouseUp", nil)
+end
+
 function ns.ActualizarVentana()
     if not ns.VentanaAbierta() then
+        return
+    end
+    if not ns.esDruida then
+        for _, c in ipairs(casillas) do
+            c.Actualizar()
+        end
         return
     end
     local conjuntoCompleto = ns.ConjuntoMarcado()
@@ -417,10 +461,11 @@ function ns.ActualizarVentana()
 end
 
 function ns.AlternarVentana()
-    if not ns.esDruida then
-        ns.Imprimir(L["NOT_DRUID"])
-        return
+    if not ventana then
+        ventana = CrearVentana()
+        if not ns.esDruida then
+            SellarSantuario(ventana)
+        end
     end
-    ventana = ventana or CrearVentana()
     ventana:SetShown(not ventana:IsShown())
 end
