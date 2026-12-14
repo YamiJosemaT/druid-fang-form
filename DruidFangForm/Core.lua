@@ -86,8 +86,9 @@ function ns.Refrescar()
         refrescoPendiente = false
         ns.ActualizarVentana()
         ns.ActualizarBolsas()
-        ns.ColocarBoton()
+        ns.ColocarBoton() -- también pone al día el texto que ejecuta el botón
         ns.ActualizarBoton()
+        ns.ActualizarMacro()
     end)
 end
 
@@ -95,31 +96,69 @@ end
 -- Acciones
 ---------------------------------------------------------------------------------------------
 
--- Lo que hace cada pulsación del botón o de la macro (la parte del equipo; la forma la
--- cambian las líneas /cast y /cancelform de la macro).
+-- Red de seguridad: si tras ponerse las piezas la forma felina no llega (el servidor la rechaza
+-- aunque el juego la diera por buena, o no se puede pasar a ella desde la forma en que estabas),
+-- se devuelve el equipo. Así nunca te quedas con el conjunto puesto sin la serpiente.
+local ESPERA_TRANSFORMACION = 2 -- segundos
+
+function ns.ComprobarTransformacion()
+    local desde = ns.esperandoSerpiente
+    if not desde then
+        return
+    end
+    if ns.EnFormaFelina() then
+        ns.esperandoSerpiente = nil
+        return
+    end
+    -- Un clic posterior ha vuelto a empezar la espera: ya la comprobará su propio aviso.
+    if GetTime() - desde < ESPERA_TRANSFORMACION - 0.1 then
+        return
+    end
+    -- En combate o muerto no se puede cambiar de equipo: se vuelve a mirar al salir de
+    -- combate o al revivir.
+    if ns.EnCombate() or UnitIsDeadOrGhost("player") then
+        return
+    end
+    ns.esperandoSerpiente = nil
+    if ns.HayEquipoQueDevolver() then
+        ns.RestaurarEquipo()
+        ns.Imprimir(L["SHIFT_FAILED"])
+    end
+end
+
+local function VigilarTransformacion()
+    ns.esperandoSerpiente = GetTime()
+    C_Timer.After(ESPERA_TRANSFORMACION, ns.ComprobarTransformacion)
+end
+
+-- Lo que hace cada pulsación del botón o de la macro: la parte del equipo. La forma la cambian
+-- las líneas /cast y /cancelform de la macro, que se ejecutan justo después, en el mismo clic.
 function ns.Alternar()
     ns.ultimoAlternar = GetTime()
     if ns.EnCombate() then
         ns.Error(L["IN_COMBAT"])
         return
     end
-    if ns.EnFormaFelina() and (ns.EstadoConjunto().completo or ns.HayEquipoQueDevolver()) then
+    if ns.DebeMudar() then
+        -- En la serpiente: tu equipo vuelve y la macro quita la forma.
         ns.RestaurarEquipo()
     elseif not ns.ConoceFormaFelina() then
         ns.Error(L["NO_CAT_FORM"])
-    elseif not GetShapeshiftFormID() and ns.FelinaEnEspera() then
-        -- La forma felina está en tiempo de espera: el servidor va a rechazar el /cast de la
-        -- macro (y el juego ya avisa de que no está lista). No se toca el equipo, para no
-        -- quedarse con el conjunto puesto sin transformarse.
-        return
-    else
+    elseif ns.EnFormaFelina() then
+        -- Ya en forma felina, sin el conjunto: basta con ponerse las piezas. La macro no
+        -- cambia de forma.
+        ns.EquiparConjunto()
+    elseif ns.FelinaLista() then
+        -- Sin forma o en otra forma: la macro lanza la forma felina justo después (desde otra
+        -- forma se pasa directamente). Las piezas solo se ponen si el juego va a aceptar la
+        -- forma: con maná, sin tiempo de espera y donde se puede usar.
         local estado = ns.EquiparConjunto()
-        if GetShapeshiftFormID() and estado.listo then
-            -- Estaba en otra forma (o en felina sin el conjunto): la macro la quita, y la
-            -- serpiente sale en el siguiente clic.
-            ns.Imprimir(L["CLICK_AGAIN"])
+        if estado.listo then
+            VigilarTransformacion()
         end
     end
+    -- Si la forma felina no está lista, no se toca nada: el /cast de la macro falla y el
+    -- propio juego dice por qué (falta de maná, no está lista…).
 end
 
 -- Si se sale de la serpiente sin el botón (otra forma, quitar el aura, morir…), se devuelve
@@ -230,6 +269,9 @@ function eventos.PLAYER_ENTERING_WORLD()
 end
 
 function eventos.UPDATE_SHAPESHIFT_FORM()
+    if ns.EnFormaFelina() then
+        ns.esperandoSerpiente = nil -- la forma ha llegado: no hay que deshacer nada
+    end
     MarcarSerpiente()
     ns.Refrescar()
     ComprobarRestauracion()
@@ -264,6 +306,9 @@ eventos.UPDATE_SHAPESHIFT_USABLE = ns.ActualizarBoton
 eventos.UPDATE_SHAPESHIFT_COOLDOWN = ns.ActualizarBoton
 eventos.PLAYER_CONTROL_LOST = ns.ActualizarBoton
 eventos.PLAYER_CONTROL_GAINED = ns.ActualizarBoton
+-- Cuando cambia si un hechizo se puede usar, por ejemplo al quedarte sin maná o recuperarlo
+-- (el mismo evento con el que Blizzard repinta sus menús de hechizos).
+eventos.SPELL_UPDATE_USABLE = ns.ActualizarBoton
 
 function eventos.MERCHANT_SHOW()
     ns.AlAbrirComerciante()
@@ -289,11 +334,16 @@ function eventos.PLAYER_REGEN_ENABLED()
         ns.ColocarBoton()
     end
     ns.Refrescar()
+    ns.ComprobarTransformacion()
     ComprobarRestauracion()
 end
 
-eventos.PLAYER_ALIVE = ComprobarRestauracion
-eventos.PLAYER_UNGHOST = ComprobarRestauracion
+local function AlRevivir()
+    ns.ComprobarTransformacion()
+    ComprobarRestauracion()
+end
+eventos.PLAYER_ALIVE = AlRevivir
+eventos.PLAYER_UNGHOST = AlRevivir
 
 for evento in pairs(eventos) do
     marco:RegisterEvent(evento)

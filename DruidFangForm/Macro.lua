@@ -1,11 +1,17 @@
 -- La macro «Fang Form»: lo que se arrastra a las barras de acción.
 --
--- Es una macro normal, de las que cualquier jugador puede escribir, y su texto no cambia:
---   /dff toggle                          el addon se pone el conjunto o devuelve tu equipo
---   /cast [nocombat,noform] Forma felina  si no estás transformado, adopta la forma felina
---   /cancelform [nocombat,form]          si lo estás, vuelve a la forma normal
--- [nocombat] hace que en combate no haga nada. El /cast va antes que el /cancelform para que,
--- al salir de la serpiente, no se vuelva a transformar en el mismo clic.
+-- Es una macro normal, de las que cualquier jugador puede escribir. Su texto depende de en qué
+-- estado estás, y el addon lo pone al día (solo fuera de combate) cada vez que cambia:
+--   - Sin forma o en otra forma (oso, viaje…):
+--       #showtooltip Forma felina   en la barra, el coste de maná y el aspecto de la felina
+--       /dff toggle                 el addon se pone el conjunto, si la felina va a salir
+--       /cast [nocombat] Forma felina
+--   - En forma felina sin el conjunto: solo /dff toggle (ponerse las piezas, sin cambiar de forma).
+--   - En forma de serpiente:
+--       /dff toggle                 el addon te devuelve tu equipo
+--       /cancelform [nocombat]
+-- [nocombat] hace que en combate no haga nada. El botón junto a las formas ejecuta el mismo texto.
+-- (Hasta la v1.0.0 el texto era fijo y, desde otra forma, hacían falta dos clics.)
 local _, ns = ...
 local L = ns.L
 
@@ -22,10 +28,22 @@ function ns.ConoceFormaFelina()
     return IsPlayerSpell(ns.HECHIZO_FORMA_FELINA)
 end
 
+-- ¿Toca mudar la piel? En forma felina con el conjunto puesto (la serpiente) o con equipo que
+-- devolver. Lo usan el texto de la macro y /dff toggle: tienen que decidir lo mismo.
+function ns.DebeMudar()
+    return ns.EnFormaFelina() and (ns.EstadoConjunto().completo or ns.HayEquipoQueDevolver())
+end
+
 function ns.TextoMacro()
-    return ns.COMANDO_ALTERNAR .. "\n"
-        .. "/cast [nocombat,noform] " .. ns.NombreFormaFelina() .. "\n"
-        .. "/cancelform [nocombat,form]"
+    if ns.DebeMudar() then
+        return ns.COMANDO_ALTERNAR .. "\n/cancelform [nocombat]"
+    elseif ns.EnFormaFelina() then
+        return ns.COMANDO_ALTERNAR
+    end
+    local felina = ns.NombreFormaFelina()
+    return "#showtooltip " .. felina .. "\n"
+        .. ns.COMANDO_ALTERNAR .. "\n"
+        .. "/cast [nocombat] " .. felina
 end
 
 -- Icono de la macro: el ojo de serpiente. Si el cliente no lo tuviera, el de la coraza del
@@ -66,4 +84,55 @@ function ns.AsegurarMacro(recoger)
     if recoger then
         PickupMacro(indice)
     end
+end
+
+-- Pone al día el texto de la macro, si existe, sin avisos (se llama sola en cada refresco).
+-- No la crea: si el jugador la ha borrado, se respeta. EditMacro no se puede usar en combate:
+-- al salir, el refresco la deja al día.
+function ns.ActualizarMacro()
+    if InCombatLockdown() then
+        return
+    end
+    local indice = GetMacroIndexByName(ns.NOMBRE_MACRO)
+    if indice == 0 then
+        return
+    end
+    local texto = ns.TextoMacro()
+    local nombre, icono, textoActual = GetMacroInfo(indice)
+    if strtrim(textoActual or "") ~= texto then
+        EditMacro(indice, nombre, icono, texto)
+    end
+end
+
+-- El coste de la forma felina (maná y lanzamiento), copiado de su tooltip, como el que muestran
+-- las demás formas. Del tooltip del juego se toman las líneas entre el nombre y la descripción;
+-- así sale en el idioma del cliente y con el color que le dé el juego. Si algo falla (otro
+-- formato en una versión futura), el tooltip queda sin ellas.
+local MAX_LINEAS_COSTE = 3
+function ns.AnadirCosteFelina(tooltip)
+    local datos = C_TooltipInfo and C_TooltipInfo.GetSpellByID
+        and C_TooltipInfo.GetSpellByID(ns.HECHIZO_FORMA_FELINA)
+    if not (datos and datos.lines and Enum.TooltipDataLineType) then
+        return
+    end
+    local tipos = Enum.TooltipDataLineType
+    pcall(function()
+        local anadidas = 0
+        for i, linea in ipairs(datos.lines) do
+            if linea.type == tipos.SpellDescription or linea.wrapText or anadidas >= MAX_LINEAS_COSTE then
+                break
+            end
+            if i > 1 and linea.type ~= tipos.SpellName and linea.type ~= tipos.Blank then
+                local cl = linea.leftColor or NORMAL_FONT_COLOR
+                if linea.rightText then
+                    local cr = linea.rightColor or NORMAL_FONT_COLOR
+                    tooltip:AddDoubleLine(linea.leftText or " ", linea.rightText, cl.r, cl.g, cl.b, cr.r, cr.g, cr.b)
+                    anadidas = anadidas + 1
+                elseif linea.leftText then
+                    tooltip:AddLine(linea.leftText, cl.r, cl.g, cl.b)
+                    anadidas = anadidas + 1
+                end
+            end
+        end
+    end)
 end

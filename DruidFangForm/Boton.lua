@@ -74,6 +74,7 @@ function ns.CrearBoton()
     boton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(L["SPELL_NAME"], 1, 1, 1)
+        ns.AnadirCosteFelina(GameTooltip) -- el maná que cuesta, como en las demás formas
         for _, linea in ipairs(ns.LineasEstado()) do
             GameTooltip:AddLine(linea.texto, linea.r, linea.g, linea.b, true)
         end
@@ -165,10 +166,30 @@ function ns.FelinaEnEspera()
     return inicio and duracion and inicio > 0 and duracion > 0 and (inicio + duracion) > GetTime()
 end
 
+-- ¿Falta maná para la forma felina? Lo dice el propio juego (C_Spell.IsSpellUsable, la misma
+-- función con la que Blizzard pinta sin maná los botones de sus menús de hechizos).
+function ns.FelinaSinMana()
+    if not (C_Spell and C_Spell.IsSpellUsable) then
+        return false
+    end
+    local _, sinMana = C_Spell.IsSpellUsable(ns.HECHIZO_FORMA_FELINA)
+    return sinMana and true or false
+end
+
+-- ¿Va a salir la forma felina si se lanza ahora? Con maná, sin tiempo de espera y donde se
+-- puede usar (no en un hipogrifo, por ejemplo). Es lo que el juego comprueba antes de enviar el
+-- hechizo: si no se cumple, /dff toggle no se pone las piezas.
+function ns.FelinaLista()
+    local _, _, utilizable, indice = InfoFormaFelina()
+    return indice ~= nil and utilizable and not ns.FelinaSinMana() and not ns.FelinaEnEspera()
+end
+
 -- Aspecto, copiando el del botón de la forma felina de Blizzard (StanceBarMixin:UpdateState):
 -- - en serpiente: el icono de «forma activa» que muestra la felina y la casilla marcada;
 -- - apagado (icono a 0.4, como Blizzard) cuando la forma felina no se puede usar (en un
---   hipogrifo, por ejemplo), en combate o si aún no se conoce.
+--   hipogrifo, por ejemplo), en combate, si aún no se conoce o si falta maná para ella. Lo del
+--   maná solo cuenta fuera de la forma felina: en ella, el clic (ponerse las piezas o mudar la
+--   piel) no gasta maná.
 -- La casilla solo se toca fuera de combate, por prudencia con un botón seguro.
 function ns.ActualizarBoton()
     if not boton then
@@ -188,6 +209,7 @@ function ns.ActualizarBoton()
         boton.icon:SetTexture(ns.ICONO_BOTON)
     end
     local apagado = ns.EnCombate() or not ns.ConoceFormaFelina() or not felinaUtilizable
+        or (not ns.EnFormaFelina() and ns.FelinaSinMana())
     boton.icon:SetDesaturated(false)
     boton.icon:SetVertexColor(apagado and 0.4 or 1, apagado and 0.4 or 1, apagado and 0.4 or 1)
     if not InCombatLockdown() then

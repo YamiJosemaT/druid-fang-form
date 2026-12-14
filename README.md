@@ -11,7 +11,7 @@ along, and taking off a single piece makes the serpent disappear. This addon kee
 safe in your bags and gives you **one button** to put them on and take serpent form, and to get
 your usual gear back afterwards.
 
-> **Download:** [Druid: Fang Form on CurseForge](https://www.curseforge.com/wow/addons/druid-fang-form) (v1.0.0).
+> **Download:** [Druid: Fang Form on CurseForge](https://www.curseforge.com/wow/addons/druid-fang-form) (v1.1.0).
 
 ![A druid in serpent form](arte/capturas/serpent-form.png)
 
@@ -19,7 +19,11 @@ your usual gear back afterwards.
 
 - **Serpent button next to your druid forms.** One click puts on the five Fang pieces and shifts
   into Cat Form: you are a serpent. Another click leaves the form and puts your usual gear back
-  on. It does nothing in combat, since the game doesn't allow changing armor then.
+  on. It works from any other form in a single click, and if you are already in Cat Form it only
+  puts on the pieces. Like the other forms, it shows its mana cost and turns dark when you can't
+  use it: without enough mana it does nothing, so you never end up wearing the pieces without
+  the serpent (and if the shift fails anyway, your gear comes straight back). It does nothing in
+  combat, since the game doesn't allow changing armor then.
 - **Serpent Form for your action bars.** The Sanctum shows it like a spellbook entry, with its
   icon, name and description: drag it to any action bar (it works the same as the button).
 - **The Fang Sanctum:** a classic WoW window with five slots, one per piece. Drag a piece into it,

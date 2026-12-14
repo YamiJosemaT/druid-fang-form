@@ -11,7 +11,7 @@ aparece equipo mejor, y basta con quitarse una pieza para perder la serpiente. E
 las piezas a salvo en tus bolsas y te da **un botón** para ponértelas y adoptar la forma de
 serpiente, y para recuperar después tu equipo de siempre.
 
-> **Descarga:** [Druid: Fang Form en CurseForge](https://www.curseforge.com/wow/addons/druid-fang-form) (v1.0.0).
+> **Descarga:** [Druid: Fang Form en CurseForge](https://www.curseforge.com/wow/addons/druid-fang-form) (v1.1.0).
 
 ![Un druida en forma de serpiente](arte/capturas/serpent-form.png)
 
@@ -19,7 +19,11 @@ serpiente, y para recuperar después tu equipo de siempre.
 
 - **Botón de la serpiente junto a tus formas de druida.** Un clic se pone las cinco piezas del
   Colmillo y adopta la forma felina: eres una serpiente. Otro clic sale de la forma y te vuelve a
-  poner tu equipo de siempre. En combate no hace nada, porque el juego no deja cambiar de armadura.
+  poner tu equipo de siempre. Funciona desde cualquier otra forma con un solo clic, y si ya estás
+  en forma felina solo se pone las piezas. Como las demás formas, muestra el maná que cuesta y se
+  apaga cuando no se puede usar: sin maná suficiente no hace nada, así que nunca te quedas con las
+  piezas puestas sin la serpiente (y si aun así la transformación falla, tu equipo vuelve en el
+  acto). En combate no hace nada, porque el juego no deja cambiar de armadura.
 - **Forma de serpiente para tus barras de acción.** El santuario la muestra como una entrada del
   libro de hechizos, con su icono, nombre y descripción: arrástrala a cualquier barra de acción
   (funciona igual que el botón).
